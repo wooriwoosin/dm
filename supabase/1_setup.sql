@@ -25,7 +25,7 @@ declare
   v_pw        text   := '여기에_새_비밀번호';      -- ★ 새 비밀번호 (8자 이상, 예전 것 말고 새것)
   v_principal bigint := 95000000;               -- 대여 원금
 begin
-  if v_pw = '여기에_새_비밀번호' then
+  if v_pw like '%비밀번호%' then
     raise exception '비밀번호를 아직 안 바꿨어요. ★ 표시된 줄에 새 비밀번호를 적고 다시 Run 하세요.';
   end if;
   if length(v_pw) < 8 then
