@@ -1,8 +1,12 @@
 <!DOCTYPE html>
-<html>
+<html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F7F8">
+  <meta name="robots" content="noindex">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="아빠 대여금">
   <title>아빠 대여금 관리</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"
     onerror="this.onerror=null; var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js'; document.head.appendChild(s);"></script>
@@ -225,8 +229,81 @@
       background:#fff; color:var(--ink); font-size:14px; cursor:pointer;
     }
 
+    .btn:disabled,.btnGhost:disabled{opacity:.55; cursor:default;}
+    .modal .errorMsg{margin-top:4px;}
+    .deleteBtn{
+      display:block; margin:14px auto 0; padding:8px 12px; border:none; background:none;
+      color:#B91C1C; font-size:13px; cursor:pointer;
+    }
+    .chartBox{position:relative; height:260px;}
+    .moreBtn,.fab,.cntInline{display:none;}
+    button{-webkit-tap-highlight-color:transparent; touch-action:manipulation; font-family:inherit;}
+
+    /* ---------- 모바일 ---------- */
     @media (max-width:640px){
-      .cards{grid-template-columns:repeat(2,1fr);}
+      .wrap{
+        padding:calc(14px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));
+      }
+      header.top{margin-bottom:14px; align-items:center;}
+      header.top .tagText{display:none;}
+      header.top .logoutBtn{padding:10px 0 10px 12px; font-size:13px;}
+
+      .cards{grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;}
+      .card{padding:14px;}
+      .card .value{font-size:16px;}
+      .card.remaining{grid-column:1 / -1; order:-1;}
+      .card.remaining .value{font-size:28px;}
+      .card.count{display:none;}
+      .cntInline{display:inline; color:var(--sub); font-weight:500; margin-left:4px;}
+      .progressWrap,.panel{padding:16px 14px; margin-bottom:12px;}
+      .progressWrap .pctRow .big{font-size:22px;}
+      .chartBox{height:180px;}
+
+      /* 표를 가로 스크롤 없이 카드 목록으로 보여준다 */
+      .panel h2 .addBtn{display:none;}
+      .tableScroll{max-height:none; overflow:visible;}
+      table,tbody{display:block;}
+      thead{display:none;}
+      tbody tr{
+        display:grid; grid-template-columns:repeat(6,1fr); row-gap:3px;
+        padding:13px 0; border-bottom:1px solid var(--line); cursor:pointer;
+      }
+      tbody tr:active{background:var(--teal-soft);}
+      tbody td{padding:0; border:none;}
+      tbody:not(.all) tr:nth-child(n+13){display:none;}
+      td.c-label{grid-area:1 / 1 / 2 / 4; font-size:15px; font-weight:600; overflow:hidden; text-overflow:ellipsis;}
+      td.repay{grid-area:1 / 4 / 2 / 7; font-size:15px; font-weight:600;}
+      td.c-date{grid-area:2 / 1 / 3 / 4; font-size:12px; color:var(--sub);}
+      td.c-remain{grid-area:2 / 4 / 3 / 7; font-size:12px; color:var(--sub);}
+      td.c-dep,td.c-ins,td.c-int{font-family:inherit; font-size:11px; color:var(--sub); text-align:left; margin-top:3px;}
+      td.c-dep{grid-area:3 / 1 / 4 / 3;} td.c-ins{grid-area:3 / 3 / 4 / 5; text-align:center;} td.c-int{grid-area:3 / 5 / 4 / 7; text-align:right;}
+      td.c-remain::before{content:'남은 ';} td.c-dep::before{content:'입금 ';}
+      td.c-ins::before{content:'보험 ';} td.c-int::before{content:'이자 ';}
+      td.c-dep .won,td.c-ins .won,td.c-int .won{display:none;}
+      td.editCol{display:none;}
+      tr.future td{opacity:1;}
+      .moreBtn{
+        display:block; width:100%; margin-top:12px; padding:13px; border:none; border-radius:9px;
+        background:var(--teal-soft); color:var(--teal); font-size:14px; font-weight:600;
+      }
+      .fab{
+        display:block; position:fixed; z-index:40; left:14px; right:14px;
+        bottom:calc(14px + env(safe-area-inset-bottom)); padding:15px; border:none; border-radius:12px;
+        background:var(--teal); color:#fff; font-size:16px; font-weight:600;
+        box-shadow:0 6px 18px rgba(31,41,55,.22);
+      }
+
+      /* 입력창은 아래에서 올라오는 시트. 글자 16px 미만이면 아이폰이 화면을 확대해버린다 */
+      .overlay{align-items:flex-end; padding:0;}
+      .modal{
+        max-width:none; max-height:92vh; max-height:92dvh; overflow:auto;
+        border-radius:18px 18px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+      }
+      .field input{font-size:16px; min-height:48px;}
+      input[type=date]{-webkit-appearance:none; appearance:none; text-align:left;}
+      .signBtn{flex-basis:54px; font-size:20px;}
+      .btn,.btnGhost{font-size:16px; padding:14px;}
+      body.modalOpen{overflow:hidden;}
     }
   </style>
 </head>
@@ -239,15 +316,15 @@
       <p>계속하려면 로그인하세요</p>
       <div class="field">
         <label>아이디</label>
-        <input id="loginId" type="text" autocomplete="off">
+        <input id="loginId" type="text" autocomplete="username" autocapitalize="none">
       </div>
       <div class="field">
         <label>패스워드</label>
-        <input id="loginPw" type="password" autocomplete="off">
+        <input id="loginPw" type="password" autocomplete="current-password">
       </div>
-      <button class="btn" onclick="doLogin()">로그인</button>
+      <button class="btn" id="loginBtn" onclick="doLogin()">로그인</button>
       <div class="errorMsg" id="loginError"></div>
-      <div style="text-align:center; font-size:10px; color:#9CA3AF; margin-top:16px;">build v2026.08.11-03</div>
+      <div style="text-align:center; font-size:10px; color:#9CA3AF; margin-top:16px;">build v2026.12.25-supabase-01</div>
     </div>
   </div>
 
@@ -256,7 +333,7 @@
     <div class="wrap">
       <header class="top">
         <h1>아빠 대여금 관리</h1>
-        <span class="tag">개인 대여금 원장 <button class="logoutBtn" onclick="logout()">로그아웃</button></span>
+        <span class="tag"><span class="tagText">개인 대여금 원장</span> <button class="logoutBtn" onclick="logout()">로그아웃</button></span>
       </header>
 
       <div class="cards">
@@ -272,7 +349,7 @@
           <div class="label">남은 금액</div>
           <div class="value mono" id="cardRemaining">-</div>
         </div>
-        <div class="card">
+        <div class="card count">
           <div class="label">기록 건수</div>
           <div class="value mono" id="cardCount">-</div>
         </div>
@@ -288,12 +365,12 @@
 
       <div class="panel">
         <h2>남은 금액 추이</h2>
-        <canvas id="trendChart" height="90"></canvas>
+        <div class="chartBox"><canvas id="trendChart"></canvas></div>
       </div>
 
       <div class="panel">
         <h2>
-          입금 내역
+          <span>입금 내역<span class="cntInline" id="cntInline"></span></span>
           <button class="addBtn" onclick="openModal()">＋ 새 항목 추가</button>
         </h2>
         <div class="tableScroll">
@@ -306,230 +383,236 @@
             <tbody id="tbody"></tbody>
           </table>
         </div>
+        <button class="moreBtn" id="moreBtn" onclick="toggleAll()"></button>
       </div>
     </div>
   </div>
+
+  <button class="fab" id="fab" onclick="openModal()" style="visibility:hidden">＋ 새 항목 추가</button>
 
   <!-- 입력/수정 모달 -->
   <div class="overlay" id="overlay">
     <div class="modal">
       <h3 id="modalTitle">항목 입력</h3>
-      <input type="hidden" id="mRowIndex">
+      <input type="hidden" id="mId">
       <div class="field">
         <label>구분 (예: 26.7월분, 추가대여금)</label>
         <input id="mLabel" type="text">
       </div>
       <div class="field">
-        <label>입금일자</label>
+        <label>입금일자 (미입금이면 비워두세요)</label>
         <input id="mDate" type="date">
       </div>
       <div class="field">
-        <label>총입금액 (금액만 입력, 왼쪽 버튼으로 부호 선택)</label>
+        <label>총입금액 (추가로 빌린 돈이면 왼쪽 버튼을 － 로)</label>
         <div class="signRow">
           <button type="button" class="signBtn" id="mDepositSign" onclick="toggleSign('mDeposit')">＋</button>
-          <input id="mDeposit" type="number" step="1" inputmode="decimal" min="0">
+          <input id="mDeposit" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
         </div>
       </div>
       <div class="field">
         <label>개인보험료 (차감이면 왼쪽 버튼을 － 로)</label>
         <div class="signRow">
           <button type="button" class="signBtn neg" id="mInsuranceSign" onclick="toggleSign('mInsurance')">－</button>
-          <input id="mInsurance" type="number" step="1" inputmode="decimal" min="0">
+          <input id="mInsurance" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
         </div>
       </div>
       <div class="field">
         <label>대출이자 (차감이면 왼쪽 버튼을 － 로)</label>
         <div class="signRow">
           <button type="button" class="signBtn neg" id="mInterestSign" onclick="toggleSign('mInterest')">－</button>
-          <input id="mInterest" type="number" step="1" inputmode="decimal" min="0">
+          <input id="mInterest" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
         </div>
       </div>
+      <div class="errorMsg" id="modalError"></div>
       <div class="modalActions">
         <button class="btnGhost" onclick="closeModal()">취소</button>
-        <button class="btn" onclick="saveModal()">저장</button>
+        <button class="btn" id="saveBtn" onclick="saveModal()">저장</button>
       </div>
+      <button class="deleteBtn" id="deleteBtn" onclick="deleteEntry()">이 항목 삭제</button>
     </div>
   </div>
 
 <script>
-  // ▼▼▼ 배포된 GAS 웹앱 URL (배포 관리 > 웹 앱 URL과 동일해야 함) ▼▼▼
-  const GAS_URL = 'https://script.google.com/macros/s/AKfycbw_TGIFl1DhuqBoJBEP54sT0kyMSMI3fHOqI5OI0Y_8BFx1B14POvOxnpDOnaLqK_Ui/exec';
+  // ▼▼▼ Supabase 프로젝트 값 두 개 (둘 다 공개돼도 되는 값) ▼▼▼
+  const SUPABASE_URL = '여기에_프로젝트_URL';              // 예: https://abcd1234.supabase.co
+  const SUPABASE_KEY = '여기에_publishable_키';           // 예: sb_publishable_...  (secret 키는 절대 넣지 말 것!)
+  // ▲▲▲ 비밀번호는 여기 없다. Supabase 안에서만 확인한다. ▲▲▲
 
   const AUTH_KEY = 'daddyLoanAuth';
-  const fmt = n => (n||0).toLocaleString('ko-KR') + '원';
+  const $ = id => document.getElementById(id);
+  const num = n => (n||0).toLocaleString('ko-KR');
+  const fmt = n => num(n) + '원';
   let chartRef = null;
+  let auth = null;       // 로그인한 {id, pw}. 모든 요청에 실어 보내 DB에서 매번 확인받는다.
+  let chrono = [];       // 오래된→최신 순으로 정렬된 내역
 
-  // GAS 웹앱을 JSON API로 호출한다.
-  // 전부 GET 방식(주소 하나에 action/payload를 실어서 요청)으로 통일했다.
-  // POST + JSON은 Apps Script 배포 환경에 따라 브라우저 사전요청(preflight)이나
-  // CORS 처리에서 막히는 경우가 있는데, GET은 그런 문제 소지가 없다.
-  function callApi(action, payload){
-    // 브라우저가 GET 요청을 캐시해서 예전 응답을 그대로 보여주는 걸 막기 위해
-    // 매번 바뀌는 값(_)을 붙이고, fetch 자체도 캐시를 쓰지 말라고 명시한다.
-    const url = GAS_URL
-      + '?action=' + encodeURIComponent(action)
-      + '&payload=' + encodeURIComponent(JSON.stringify(payload || {}))
-      + '&_=' + Date.now();
-    return fetch(url, { cache: 'no-store' })
-      .then(res => res.json())
-      .then(res => {
-        if(!res.ok) throw new Error(res.error || '알 수 없는 오류가 발생했습니다.');
-        return res.data;
+  const ERRORS = {
+    LOGIN_FAILED: '아이디 또는 패스워드가 올바르지 않습니다.',
+    LABEL_REQUIRED: '구분을 입력해주세요.',
+    NOT_FOUND: '이미 삭제된 항목이에요. 새로고침 후 다시 확인해주세요.'
+  };
+
+  async function callApi(fn, params){
+    if(!/^https:\/\//.test(SUPABASE_URL)){
+      throw new Error('index.html에 Supabase URL과 키가 아직 입력되지 않았습니다.');
+    }
+    let res;
+    try{
+      res = await fetch(SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/rpc/' + fn, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
+        body: JSON.stringify(Object.assign({ p_user: auth.id, p_pw: auth.pw }, params))
       });
+    }catch(e){
+      throw new Error('서버에 연결할 수 없습니다. 인터넷 연결을 확인하고, 계속 안 되면 Supabase 프로젝트가 일시정지(Paused)됐는지 확인해주세요.');
+    }
+    const body = await res.json().catch(() => null);
+    if(!res.ok){
+      const code = body && body.message;
+      const err = new Error(ERRORS[code] || code || ('서버 오류 (' + res.status + ')'));
+      err.code = code;
+      throw err;
+    }
+    return body;
   }
 
-  function fetchData(){
-    return callApi('getData', {});
-  }
-
+  // ---------- 로그인 ----------
   function doLogin(){
-    const id = document.getElementById('loginId').value.trim();
-    const pw = document.getElementById('loginPw').value;
-    attemptLogin(id, pw, true);
+    attemptLogin($('loginId').value.trim(), $('loginPw').value, false);
   }
 
-  // showErrorOnFail=false 인 경우는 새로고침 시 자동 재로그인 시도이므로
-  // 실패해도 에러 문구를 띄우지 않고 조용히 로그인 화면을 보여준다.
-  function attemptLogin(id, pw, showErrorOnFail){
-    callApi('checkLogin', { id: id, pw: pw }).then(function(ok){
-      if(ok){
-        try{ localStorage.setItem(AUTH_KEY, JSON.stringify({id:id, pw:pw})); }catch(e){}
-        document.getElementById('loginScreen').style.display='none';
-        document.getElementById('app').style.display='block';
-        loadData();
-      } else {
-        if(showErrorOnFail){
-          document.getElementById('loginError').innerText = '아이디 또는 패스워드가 올바르지 않습니다.';
-        } else {
-          try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
-        }
+  async function attemptLogin(id, pw, isAuto){
+    auth = { id, pw };
+    $('loginBtn').disabled = true;
+    $('loginBtn').innerText = '확인 중…';
+    $('loginError').innerText = '';
+    try{
+      const data = await callApi('loan_list', {});
+      try{ localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); }catch(e){}
+      $('loginScreen').style.display = 'none';
+      $('app').style.display = 'block';
+      $('fab').style.visibility = 'visible';
+      renderAll(data);
+    }catch(err){
+      auth = null;
+      // 예전에 저장된 비밀번호가 틀린 경우는 조용히 지우고 로그인 화면만 보여준다.
+      if(isAuto && err.code === 'LOGIN_FAILED'){
+        try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
+      }else{
+        $('loginError').innerText = err.message;
       }
-    }).catch(function(err){
-      if(showErrorOnFail){
-        document.getElementById('loginError').innerText = '로그인 확인 중 오류: ' + err.message;
-      }
-    });
+    }finally{
+      $('loginBtn').disabled = false;
+      $('loginBtn').innerText = '로그인';
+    }
   }
 
   function logout(){
     try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
-    document.getElementById('app').style.display='none';
-    document.getElementById('loginScreen').style.display='flex';
-    document.getElementById('loginId').value = '';
-    document.getElementById('loginPw').value = '';
+    auth = null;
+    chrono = [];
+    $('tbody').innerHTML = '';
+    $('app').style.display = 'none';
+    $('fab').style.visibility = 'hidden';
+    $('loginScreen').style.display = 'flex';
+    $('loginId').value = '';
+    $('loginPw').value = '';
   }
 
-  // 페이지가 새로고침돼도 저장된 로그인 정보가 있으면 자동으로 다시 로그인한다.
-  (function initAuth(){
-    try{
-      const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
-      if(saved && saved.id && saved.pw){
-        attemptLogin(saved.id, saved.pw, false);
-      }
-    }catch(e){}
-  })();
-
-  function loadData(){
-    fetchData().then(renderAll).catch(function(err){
-      alert('데이터를 불러오는 중 오류: ' + err.message);
-    });
-  }
-
-  // "26.7월분" 같은 라벨이면 그 연·월을, 라벨에 월 정보가 없으면(주형이상환·추가대여금 등)
-  // 입금일자의 연·월을 정렬 키로 만든다. 둘 다 없으면 null(→ toChrono에서 바로 위 행의
-  // 위치를 물려받게 해, 맨 위로 튀지 않고 시트에 놓인 자리 그대로 정렬되게 한다).
+  // ---------- 정렬 ----------
+  // "26.7월분" 라벨이면 그 연·월, 아니면(주형이상환·추가대여금 등) 입금일자의 연·월.
+  // 둘 다 없으면 null → 바로 앞에 입력된 항목 옆에 둔다.
   function monthKey(e){
-    if(e.label){
-      const m = String(e.label).match(/(\d{2})\s*\.\s*(\d{1,2})\s*월/);
-      if(m){ return (2000 + Number(m[1])) * 12 + (Number(m[2]) - 1); }
-    }
-    if(e.date){
-      const d = new Date(e.date);
-      if(!isNaN(d.getTime())){ return d.getFullYear() * 12 + d.getMonth(); }
-    }
-    return null;
+    const m = String(e.label).match(/(\d{2})\s*\.\s*(\d{1,2})\s*월/) || String(e.date).match(/^\d{2}(\d{2})-(\d{2})/);
+    return m ? (2000 + Number(m[1])) * 12 + Number(m[2]) - 1 : null;
   }
 
-  // 백엔드는 시트의 "물리적 행 순서" 그대로 넘겨준다. 새 항목이 시트 맨 위에 잘못
-  // 삽입되는 등 물리적 순서가 뒤죽박죽이어도 화면은 항상 올바른 시간순이 되도록,
-  // 여기서 월(달) 기준으로 다시 정렬하고 누적 상환액도 그 순서대로 다시 계산한다.
-  //
-  // "○○월분" 라벨도 입금일자도 없는 행(주형이상환·추가대여금에서 날짜 칸이 빈 경우 등)은
-  // 정렬 키가 없으므로, 시트 순서상 "바로 위 행"의 키를 물려받게 한다. 그래서 그런 항목도
-  // 맨 위로 튀지 않고, 시트에 놓인 자리(예: 22.10월분과 22.11월분 사이) 그대로 정렬된다.
   function toChrono(entries){
-    let carry = 0; // 첫 행부터 키가 없으면(사실상 없음) 맨 아래(가장 오래된 쪽)로 보냄
-    const withKey = entries.map((e, i) => {
-      let k = monthKey(e);
-      if(k === null){ k = carry; } else { carry = k; }
-      return { e: Object.assign({}, e), i, k };
-    });
-    const chrono = withKey
+    let carry = 0, run = 0;
+    return entries
+      .map((e, i) => {
+        const k = monthKey(e);
+        if(k !== null) carry = k;
+        return { e: Object.assign({}, e), i, k: carry };
+      })
       .sort((a, b) => (a.k - b.k) || (a.i - b.i))
-      .map(x => x.e);
-    let run = 0;
-    chrono.forEach(e => { run += (e.repay || 0); e.cumulative = run; });
-    return chrono;
+      .map(x => { run += x.e.repay; x.e.cumulative = run; return x.e; });
   }
 
+  // ---------- 화면 그리기 ----------
   function renderAll(data){
-    document.getElementById('cardPrincipal').innerText = fmt(data.principal);
-    document.getElementById('cardRepaid').innerText = fmt(data.totalRepay);
-    document.getElementById('cardRemaining').innerText = fmt(data.remaining);
-    document.getElementById('cardCount').innerText = data.entries.filter(e=>e.hasData).length + '건';
-    document.getElementById('progressPct').innerText = data.progress + '%';
-    document.getElementById('progressFill').style.width = Math.min(100, Math.max(0,data.progress)) + '%';
+    chrono = toChrono(data.entries);
+    const total = chrono.length ? chrono[chrono.length - 1].cumulative : 0;
+    const pct = Math.round(total / data.principal * 1000) / 10;
+    const cnt = chrono.filter(e => e.date).length;
+    $('cardPrincipal').innerText = fmt(data.principal);
+    $('cardRepaid').innerText = fmt(total);
+    $('cardRemaining').innerText = fmt(data.principal - total);
+    $('cardCount').innerText = cnt + '건';
+    $('cntInline').innerText = cnt + '건';
+    $('progressPct').innerText = pct + '%';
+    $('progressFill').style.width = Math.min(100, Math.max(0, pct)) + '%';
 
-    // 시간순(오래된→최신)으로 정렬 + 누적 재계산한 뒤, 화면에는 뒤집어서 최신순으로 보여준다.
-    const chrono = toChrono(data.entries);
-
-    const tbody = document.getElementById('tbody');
+    const tbody = $('tbody');
     tbody.innerHTML = '';
-    const displayEntries = chrono.slice().reverse(); // 최신순 표시 (계산은 시간순 유지)
-    displayEntries.forEach(e=>{
-      const remain = data.principal - e.cumulative;
+    chrono.slice().reverse().forEach(e => {   // 최신순
       const tr = document.createElement('tr');
-      tr.className = (!e.hasData ? 'future ' : '') + (e.repay < 0 ? 'negative' : 'positive');
-      tr.innerHTML = `
-        <td>${e.label||''}</td>
-        <td class="mono">${e.date||''}</td>
-        <td class="mono">${e.deposit?fmt(e.deposit):''}</td>
-        <td class="mono">${e.insurance?fmt(e.insurance):''}</td>
-        <td class="mono">${e.interest?fmt(e.interest):''}</td>
-        <td class="mono repay">${fmt(e.repay)}</td>
-        <td class="mono">${fmt(remain)}</td>
-        <td class="editCol"><button class="editBtn" onclick='openModal(${JSON.stringify(e)})'>수정</button></td>
-      `;
+      tr.className = (e.date ? '' : 'future ') + (e.repay < 0 ? 'negative' : 'positive');
+      const cell = (cls, text, won) => {
+        const td = document.createElement('td');
+        td.className = cls;
+        td.textContent = text;
+        if(won){
+          const w = document.createElement('span');
+          w.className = 'won'; w.textContent = '원';
+          td.appendChild(w);
+        }
+        tr.appendChild(td);
+        return td;
+      };
+      cell('c-label', e.label);
+      cell('mono c-date', e.date || '미입금');
+      cell('mono c-dep', num(e.deposit), true);
+      cell('mono c-ins', num(e.insurance), true);
+      cell('mono c-int', num(e.interest), true);
+      cell('mono repay', fmt(e.repay));
+      cell('mono c-remain', fmt(data.principal - e.cumulative));
+      const btn = document.createElement('button');
+      btn.className = 'editBtn'; btn.textContent = '수정';
+      cell('editCol', '').appendChild(btn);
+      // PC는 수정 버튼, 모바일은 줄 전체를 눌러서 수정
+      tr.addEventListener('click', ev => {
+        if(ev.target === btn || matchMedia('(max-width:640px)').matches) openModal(e);
+      });
       tbody.appendChild(tr);
     });
+    updateMoreBtn();
 
-    // 차트 라이브러리(CDN)가 어떤 이유로든 안 불러와졌더라도, 카드/목록/저장 같은
-    // 핵심 기능은 계속 동작하도록 차트 그리기 실패는 여기서만 조용히 넘어간다.
-    try{
-      drawChart(data, chrono);
-    }catch(e){
-      console.warn('차트를 그리지 못했습니다:', e);
-    }
+    // 차트 라이브러리(CDN)를 못 불러와도 목록·저장은 계속 동작해야 한다.
+    try{ drawChart(data.principal); }catch(e){ console.warn('차트를 그리지 못했습니다:', e); }
   }
 
-  function drawChart(data, chrono){
-    if (typeof Chart === 'undefined') {
-      console.warn('Chart.js가 아직 로드되지 않아 차트를 건너뜁니다.');
-      return;
-    }
-    const real = chrono.filter(e=>e.hasData); // 시간순으로 정렬된 실제 기록만 사용
-    const labels = real.map(e=>e.label);
-    const remainSeries = real.map(e=>data.principal - e.cumulative);
+  function toggleAll(){
+    $('tbody').classList.toggle('all');
+    updateMoreBtn();
+  }
+  function updateMoreBtn(){
+    $('moreBtn').style.display = chrono.length > 12 ? '' : 'none';
+    $('moreBtn').innerText = $('tbody').classList.contains('all') ? '최근 내역만 보기' : '전체 ' + chrono.length + '건 보기';
+  }
 
+  function drawChart(principal){
+    if(typeof Chart === 'undefined') return;
+    const real = chrono.filter(e => e.date);
     if(chartRef) chartRef.destroy();
-    const ctx = document.getElementById('trendChart').getContext('2d');
-    chartRef = new Chart(ctx, {
+    chartRef = new Chart($('trendChart').getContext('2d'), {
       type:'line',
       data:{
-        labels: labels,
+        labels: real.map(e => e.label),
         datasets:[{
           label:'남은 금액',
-          data: remainSeries,
+          data: real.map(e => principal - e.cumulative),
           borderColor:'#2F6F5E',
           backgroundColor:'rgba(47,111,94,0.08)',
           fill:true,
@@ -538,73 +621,114 @@
         }]
       },
       options:{
-        plugins:{ legend:{ display:false } },
+        maintainAspectRatio:false,
+        interaction:{ mode:'index', intersect:false },
+        plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: c => '남은 금액 ' + fmt(c.parsed.y) } } },
         scales:{
-          x:{ ticks:{ maxTicksLimit:8, font:{size:10} } },
-          y:{ ticks:{ callback:v=> (v/10000)+'만' , font:{size:10} } }
+          x:{ grid:{ display:false }, ticks:{ maxTicksLimit: innerWidth <= 640 ? 4 : 8, maxRotation:0, font:{size:10} } },
+          y:{ ticks:{ maxTicksLimit:6, callback: v => num(v/10000) + '만', font:{size:10} } }
         }
       }
     });
   }
 
-  // 모바일 숫자 키패드에 마이너스(-) 키가 없는 경우가 많아, 금액은 항상 양수로 입력받고
-  // 부호는 별도 토글 버튼(＋/－)으로 선택한다.
+  // ---------- 입력창 ----------
+  // 모바일 숫자 키패드에는 마이너스(-) 키가 없는 경우가 많아, 금액은 양수로 입력받고
+  // 부호는 왼쪽 버튼(＋/－)으로 선택한다.
+  const AMOUNTS = ['mDeposit', 'mInsurance', 'mInterest'];
   const signState = { mDeposit: 1, mInsurance: -1, mInterest: -1 };
 
-  function toggleSign(id){
-    signState[id] = signState[id] === 1 ? -1 : 1;
-    const btn = document.getElementById(id + 'Sign');
-    btn.innerText = signState[id] === 1 ? '＋' : '－';
-    btn.classList.toggle('neg', signState[id] === -1);
-  }
-
-  function setFieldWithSign(id, value){
-    const v = Number(value) || 0;
-    const sign = v < 0 ? -1 : (v > 0 ? 1 : signState[id]);
+  function setSign(id, sign){
     signState[id] = sign;
-    document.getElementById(id).value = v === 0 ? '' : Math.abs(v);
-    const btn = document.getElementById(id + 'Sign');
-    btn.innerText = sign === 1 ? '＋' : '－';
-    btn.classList.toggle('neg', sign === -1);
+    $(id + 'Sign').innerText = sign === 1 ? '＋' : '－';
+    $(id + 'Sign').classList.toggle('neg', sign === -1);
+  }
+  function toggleSign(id){ setSign(id, -signState[id]); }
+  const digits = v => Number(String(v).replace(/\D/g, '')) || 0;
+  function setAmount(id, value, defaultSign){
+    setSign(id, value ? Math.sign(value) : defaultSign);
+    $(id).value = value ? num(Math.abs(value)) : '';
+  }
+  const getAmount = id => signState[id] * digits($(id).value) || 0;
+  AMOUNTS.forEach(id => $(id).addEventListener('input', () => {   // 입력하면서 1,000,000 처럼 쉼표 표시
+    const n = digits($(id).value);
+    $(id).value = n ? num(n) : '';
+  }));
+
+  // 새 항목은 "다음 월분 / 오늘 날짜 / 지난번과 같은 보험료·이자"를 미리 채워둔다.
+  function nextDefaults(){
+    const d = new Date(), p = n => String(n).padStart(2, '0');
+    const out = { label:'', date: d.getFullYear() + '-' + p(d.getMonth()+1) + '-' + p(d.getDate()), deposit:0, insurance:0, interest:0 };
+    const last = chrono.filter(e => /\d{2}\s*\.\s*\d{1,2}\s*월/.test(e.label)).pop();
+    if(last){
+      const k = monthKey(last) + 1;
+      out.label = (Math.floor(k / 12) - 2000) + '.' + (k % 12 + 1) + '월분';
+      out.insurance = last.insurance;
+      out.interest = last.interest;
+    }
+    return out;
   }
 
   function openModal(entry){
-    document.getElementById('modalTitle').innerText = entry ? '항목 수정' : '새 항목 추가';
-    document.getElementById('mRowIndex').value = entry ? entry.rowIndex : '';
-    document.getElementById('mLabel').value = entry ? entry.label : '';
-    document.getElementById('mDate').value = entry ? entry.date : '';
-    // 새 항목일 때는 기본 부호(총입금액 +, 보험료/이자 -)로 초기화
-    signState.mDeposit = 1;
-    signState.mInsurance = -1;
-    signState.mInterest = -1;
-    setFieldWithSign('mDeposit', entry ? entry.deposit : 0);
-    setFieldWithSign('mInsurance', entry ? entry.insurance : 0);
-    setFieldWithSign('mInterest', entry ? entry.interest : 0);
-    document.getElementById('overlay').style.display='flex';
+    const v = entry || nextDefaults();
+    $('modalTitle').innerText = entry ? '항목 수정' : '새 항목 추가';
+    $('mId').value = entry ? entry.id : '';
+    $('mLabel').value = v.label;
+    $('mDate').value = v.date;
+    setAmount('mDeposit', v.deposit, 1);
+    setAmount('mInsurance', v.insurance, -1);
+    setAmount('mInterest', v.interest, -1);
+    $('modalError').innerText = '';
+    $('deleteBtn').style.display = entry ? '' : 'none';
+    $('overlay').style.display = 'flex';
+    document.body.classList.add('modalOpen');
   }
-  function closeModal(){ document.getElementById('overlay').style.display='none'; }
+  function closeModal(){
+    $('overlay').style.display = 'none';
+    document.body.classList.remove('modalOpen');
+  }
+
+  // 저장 중에는 버튼을 막아 두 번 눌러도 중복 저장되지 않게 한다.
+  async function submit(fn, params){
+    $('saveBtn').disabled = $('deleteBtn').disabled = true;
+    $('modalError').innerText = '';
+    try{
+      renderAll(await callApi(fn, params));
+      closeModal();
+    }catch(err){
+      $('modalError').innerText = '저장되지 않았어요: ' + err.message;
+    }finally{
+      $('saveBtn').disabled = $('deleteBtn').disabled = false;
+    }
+  }
 
   function saveModal(){
-    const rowIndex = document.getElementById('mRowIndex').value;
-    const depositVal = document.getElementById('mDeposit').value;
-    const insuranceVal = document.getElementById('mInsurance').value;
-    const interestVal = document.getElementById('mInterest').value;
-    const payload = {
-      rowIndex: rowIndex ? Number(rowIndex) : null,
-      label: document.getElementById('mLabel').value,
-      date: document.getElementById('mDate').value,
-      deposit: depositVal === '' ? 0 : signState.mDeposit * Math.abs(Number(depositVal)),
-      insurance: insuranceVal === '' ? 0 : signState.mInsurance * Math.abs(Number(insuranceVal)),
-      interest: interestVal === '' ? 0 : signState.mInterest * Math.abs(Number(interestVal))
-    };
-    const fn = payload.rowIndex ? 'updateEntry' : 'addEntry';
-    callApi(fn, payload).then(function(data){
-      closeModal();
-      renderAll(data);
-    }).catch(function(err){
-      alert('저장 중 오류: ' + err.message);
+    if($('saveBtn').disabled) return;
+    const label = $('mLabel').value.trim();
+    if(!label){ $('modalError').innerText = ERRORS.LABEL_REQUIRED; return; }
+    const id = $('mId').value ? Number($('mId').value) : null;
+    if(!id && chrono.some(e => e.label === label) && !confirm('"' + label + '" 항목이 이미 있어요. 그래도 새로 추가할까요?')) return;
+    submit('loan_save', {
+      p_id: id, p_label: label, p_paid_on: $('mDate').value || null,
+      p_deposit: getAmount('mDeposit'), p_insurance: getAmount('mInsurance'), p_interest: getAmount('mInterest')
     });
   }
+
+  function deleteEntry(){
+    if(!confirm('"' + $('mLabel').value + '" 항목을 삭제할까요? 되돌릴 수 없어요.')) return;
+    submit('loan_delete', { p_id: Number($('mId').value) });
+  }
+
+  $('loginPw').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+  $('overlay').addEventListener('click', e => { if(e.target === $('overlay')) closeModal(); });
+
+  // 저장된 로그인 정보가 있으면 자동 로그인
+  (function initAuth(){
+    try{
+      const saved = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+      if(saved && saved.id && saved.pw) attemptLogin(saved.id, saved.pw, true);
+    }catch(e){}
+  })();
 </script>
 </body>
 </html>
