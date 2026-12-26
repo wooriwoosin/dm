@@ -3,306 +3,208 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F6F7F8">
+  <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="아빠 대여금">
   <title>아빠 대여금 관리</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.4/chart.umd.min.js"
     onerror="this.onerror=null; var s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js'; document.head.appendChild(s);"></script>
+  <link rel="stylesheet" href="fonts/pretendard/pretendardvariable-dynamic-subset.css">
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
   <style>
+    /* happycall-sign 디자인(shared/admin.css)을 따르고 브랜드 색만 베이비옐로우로 바꿈.
+       노란 바탕 위 글씨는 --on-brand, 흰 바탕 위 강조 글씨는 --brand-ink 를 쓴다(노란 글씨는 안 보임). */
     :root{
-      --bg:#F6F7F8;
-      --card:#FFFFFF;
-      --ink:#1F2937;
-      --sub:#6B7280;
-      --line:#E5E7EB;
-      --teal:#2F6F5E;
-      --teal-soft:#E7F0EC;
-      --amber:#B45309;
-      --amber-soft:#FBEEE0;
-      --radius:14px;
+      --bg:#fffcf2; --card:#fff; --line:#f0eadb; --line2:#f6f2e8;
+      --text:#191f28; --sub:#6b7684; --mute:#a3abb7;
+      --brand:#ffe680; --brand-2:#ffdc5c; --brand-bg:#fff7d6; --brand-line:#fbe7a1;
+      --on-brand:#4a3800; --brand-ink:#806000; --focus:rgba(255,214,64,.35);
+      --ok:#0b7d57; --err:#d92d33; --err-bg:#fdeeee;
+      --radius:16px; --shadow:0 1px 2px rgba(74,56,0,.04), 0 2px 8px rgba(74,56,0,.05);
     }
     *{box-sizing:border-box;}
+    html,body{margin:0;}
     body{
-      margin:0;
-      background:var(--bg);
-      color:var(--ink);
-      font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
-      -webkit-font-smoothing:antialiased;
+      background:var(--bg); color:var(--text); font-size:14px; letter-spacing:-.01em;
+      font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+      -webkit-font-smoothing:antialiased; -webkit-text-size-adjust:100%;
     }
-    .mono{font-family:'IBM Plex Mono','SFMono-Regular',Consolas,monospace; font-variant-numeric: tabular-nums;}
+    .mono{font-variant-numeric:tabular-nums;}
+    .logo{
+      width:34px; height:34px; flex:none; border-radius:10px; display:grid; place-items:center;
+      background:linear-gradient(135deg,#fff0a8,#ffd84d); color:var(--on-brand);
+      box-shadow:0 4px 10px rgba(255,205,40,.3);
+    }
+    .logo svg{width:20px; height:20px;}
+
+    /* ---------- 버튼·입력 ---------- */
+    button{
+      font-family:inherit; font-size:13px; font-weight:600; letter-spacing:inherit; color:#333d4b;
+      border:1px solid var(--line); background:#fff; border-radius:10px; padding:8px 13px; cursor:pointer;
+      transition:background .12s, border-color .12s, transform .1s;
+      -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+    }
+    button:hover{background:#fffaf0; border-color:#e6dec9;}
+    button:focus-visible{outline:3px solid var(--focus); outline-offset:1px;}
+    button:disabled{opacity:.5; cursor:default;}
+    .btn,.addBtn,.fab{background:var(--brand); border-color:var(--brand); color:var(--on-brand); font-weight:700;}
+    .btn:hover,.addBtn:hover,.fab:hover{background:var(--brand-2); border-color:var(--brand-2);}
+    .btn,.btnGhost{width:100%; padding:13px; font-size:15px; border-radius:12px;}
+    .btn:active,.fab:active{transform:scale(.985);}
+    .btnGhost{background:#f6f4ee; border-color:#f6f4ee; color:#4e5968;}
+    .field{margin-bottom:14px;}
+    .field label{display:block; font-size:13px; font-weight:600; color:#4e5968; margin-bottom:7px;}
+    .field label small{font-size:12px; font-weight:400; color:var(--sub); margin-left:4px;}
+    .field input{
+      width:100%; min-height:46px; padding:10px 13px; font-family:inherit; font-size:15px; color:var(--text);
+      border:1.5px solid var(--line); border-radius:12px; background:#fdfcf8; outline:none;
+      transition:border-color .12s, box-shadow .12s, background .12s;
+    }
+    .field input:focus{border-color:#f2c530; background:#fff; box-shadow:0 0 0 4px var(--focus);}
+    .field input::placeholder{color:var(--mute);}
+    .errorMsg{font-size:13px; line-height:1.5; margin-top:12px; padding:10px 12px; border-radius:10px; background:var(--err-bg); color:var(--err);}
+    .errorMsg:empty{display:none;}
 
     /* ---------- 로그인 ---------- */
     #loginScreen{
-      min-height:100vh;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:24px;
+      min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px;
+      background:linear-gradient(180deg,#fff3bf 0,var(--bg) 60%);
     }
     .loginCard{
-      background:var(--card);
-      border:1px solid var(--line);
-      border-radius:var(--radius);
-      padding:36px 32px;
-      width:100%;
-      max-width:340px;
-      box-shadow:0 1px 3px rgba(0,0,0,0.04);
+      width:100%; max-width:380px; padding:32px 26px 22px; background:#fff; border-radius:20px;
+      box-shadow:0 20px 50px rgba(120,90,0,.12);
     }
-    .loginCard h1{
-      font-size:20px;
-      margin:0 0 4px;
-      letter-spacing:-0.01em;
-    }
-    .loginCard p{
-      color:var(--sub);
-      font-size:13px;
-      margin:0 0 24px;
-    }
-    .field{margin-bottom:14px;}
-    .field label{
-      display:block;
-      font-size:12px;
-      color:var(--sub);
-      margin-bottom:6px;
-    }
-    .field input{
-      width:100%;
-      padding:11px 12px;
-      border:1px solid var(--line);
-      border-radius:9px;
-      font-size:14px;
-      background:#FAFAFB;
-    }
-    .field input:focus{
-      outline:2px solid var(--teal);
-      outline-offset:1px;
-      background:#fff;
-    }
-    .btn{
-      width:100%;
-      padding:12px;
-      border:none;
-      border-radius:9px;
-      background:var(--teal);
-      color:#fff;
-      font-size:14px;
-      font-weight:600;
-      cursor:pointer;
-      margin-top:6px;
-    }
-    .btn:hover{background:#265c4d;}
-    .btn.secondary{
-      background:transparent;
-      color:var(--teal);
-      border:1px solid var(--teal);
-    }
-    .errorMsg{
-      color:#B91C1C;
-      font-size:12px;
-      margin-top:10px;
-      min-height:16px;
-    }
+    .loginCard .logo{width:52px; height:52px; border-radius:15px; margin:0 auto 14px;}
+    .loginCard .logo svg{width:28px; height:28px;}
+    .loginCard h1{font-size:20px; font-weight:700; margin:0 0 6px; letter-spacing:-.02em; text-align:center;}
+    .loginCard p{color:var(--sub); font-size:13.5px; margin:0 0 22px; text-align:center;}
+    .loginCard .btn{margin-top:6px;}
+    .build{text-align:center; font-size:11px; color:var(--sub); margin-top:16px;}
 
-    /* ---------- 대시보드 ---------- */
+    /* ---------- 상단 ---------- */
     #app{display:none;}
-    .wrap{max-width:960px; margin:0 auto; padding:24px 20px 60px;}
     header.top{
-      display:flex;
-      justify-content:space-between;
-      align-items:baseline;
-      margin-bottom:20px;
+      position:sticky; top:0; z-index:30; background:#fff; border-bottom:1px solid var(--line);
+      padding-top:env(safe-area-inset-top);
     }
-    header.top h1{font-size:18px; margin:0; letter-spacing:-0.01em;}
-    header.top .tag{font-size:12px; color:var(--sub);}
-    header.top .logoutBtn{
-      margin-left:10px; border:none; background:none; color:var(--sub);
-      font-size:12px; text-decoration:underline; cursor:pointer; padding:0;
-    }
+    .topIn{max-width:1000px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; gap:10px;}
+    .topIn b{display:block; font-size:15.5px; font-weight:700;}
+    .topIn small{display:block; font-size:12px; color:var(--sub); margin-top:1px;}
+    .logoutBtn{margin-left:auto;}
+    .wrap{max-width:1000px; margin:0 auto; padding:20px 20px 60px;}
 
-    .cards{
-      display:grid;
-      grid-template-columns:repeat(4,1fr);
-      gap:12px;
-      margin-bottom:22px;
-    }
-    .card{
-      background:var(--card);
-      border:1px solid var(--line);
-      border-radius:var(--radius);
-      padding:16px;
-    }
-    .card .label{font-size:12px; color:var(--sub); margin-bottom:6px;}
-    .card .value{font-size:19px; font-weight:600;}
-    .card.remaining .value{color:var(--amber);}
-    .card.repaid .value{color:var(--teal);}
-
-    .progressWrap{
-      background:var(--card);
-      border:1px solid var(--line);
-      border-radius:var(--radius);
-      padding:18px 20px;
-      margin-bottom:22px;
-    }
-    .progressWrap .pctRow{
-      display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px;
-    }
-    .progressWrap .pctRow .big{font-size:26px; font-weight:700; color:var(--teal);}
-    .track{
-      height:10px;
-      background:var(--teal-soft);
-      border-radius:6px;
-      overflow:hidden;
-    }
-    .fill{
-      height:100%;
-      background:var(--teal);
-      border-radius:6px;
-      transition:width .4s ease;
-    }
-
-    .panel{
-      background:var(--card);
-      border:1px solid var(--line);
-      border-radius:var(--radius);
-      padding:18px 20px;
-      margin-bottom:22px;
-    }
-    .panel h2{font-size:14px; margin:0 0 14px; display:flex; justify-content:space-between; align-items:center;}
-    .panel h2 .addBtn{
-      font-size:12px;
-      font-weight:600;
-      color:var(--teal);
-      background:var(--teal-soft);
-      border:none;
-      border-radius:7px;
-      padding:6px 10px;
-      cursor:pointer;
-    }
-
-    table{width:100%; border-collapse:collapse; font-size:13px;}
-    th,td{padding:8px 6px; text-align:right; border-bottom:1px solid var(--line); white-space:nowrap;}
-    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2){text-align:left;}
-    th{
-      color:var(--sub); font-weight:500; font-size:11px;
-      position:sticky; top:0; background:var(--card); z-index:1;
-      box-shadow:0 1px 0 var(--line);
-    }
-    tr.future td{color:var(--sub); opacity:.55;}
-    tr.negative td.repay{color:var(--amber);}
-    tr.positive td.repay{color:var(--teal);}
-    td.editCol{text-align:center;}
-    .editBtn{
-      border:none; background:none; color:var(--teal); cursor:pointer; font-size:12px; font-weight:600;
-    }
-    .tableScroll{max-height:420px; overflow:auto;}
-
-    /* ---------- 모달 ---------- */
-    .overlay{
-      position:fixed; inset:0; background:rgba(17,24,39,0.4);
-      display:none; align-items:center; justify-content:center; padding:20px; z-index:50;
-    }
-    .modal{
-      background:#fff; border-radius:var(--radius); padding:24px;
-      width:100%; max-width:380px;
-    }
-    .modal h3{margin:0 0 16px; font-size:16px;}
-    .modal .field input{width:100%;}
-    .signRow{display:flex; gap:8px;}
-    .signRow input{flex:1;}
-    .signBtn{
-      flex:0 0 46px;
-      border:1px solid var(--line);
-      border-radius:9px;
-      background:#FAFAFB;
-      color:var(--teal);
-      font-size:17px;
-      font-weight:700;
-      cursor:pointer;
-    }
-    .signBtn.neg{color:var(--amber); border-color:var(--amber); background:var(--amber-soft);}
-    .modalActions{display:flex; gap:8px; margin-top:18px;}
-    .modalActions .btn{margin-top:0;}
-    .btnGhost{
-      width:100%; padding:12px; border-radius:9px; border:1px solid var(--line);
-      background:#fff; color:var(--ink); font-size:14px; cursor:pointer;
-    }
-
-    .btn:disabled,.btnGhost:disabled{opacity:.55; cursor:default;}
-    .modal .errorMsg{margin-top:4px;}
-    .deleteBtn{
-      display:block; margin:14px auto 0; padding:8px 12px; border:none; background:none;
-      color:#B91C1C; font-size:13px; cursor:pointer;
-    }
+    /* ---------- 카드 ---------- */
+    .cards{display:grid; grid-template-columns:1.35fr 1fr 1fr .7fr; gap:12px; margin-bottom:12px;}
+    .card,.panel,.progressWrap{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);}
+    .card{padding:18px;}
+    .card .label{font-size:13px; font-weight:500; color:var(--sub); margin-bottom:6px;}
+    .card .value{font-size:20px; font-weight:700; letter-spacing:-.02em;}
+    .card.remaining{order:-1; background:linear-gradient(135deg,#fff3b8,#ffe680); border-color:var(--brand-line);}
+    .card.remaining .label{color:#6b5200;}
+    .card.remaining .value{color:var(--on-brand); font-size:24px;}
+    .progressWrap,.panel{padding:20px; margin-bottom:12px;}
+    .pctRow{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:10px; font-size:15px; font-weight:700;}
+    .pctRow .big{font-size:22px; color:var(--brand-ink); letter-spacing:-.02em;}
+    .track{height:10px; background:var(--brand-bg); border-radius:999px; overflow:hidden; box-shadow:inset 0 0 0 1px var(--brand-line);}
+    .fill{height:100%; background:linear-gradient(90deg,#ffe680,#ffce2e); border-radius:999px; transition:width .4s ease;}
+    .panel h2{font-size:15.5px; font-weight:700; margin:0 0 14px; display:flex; justify-content:space-between; align-items:center;}
     .chartBox{position:relative; height:260px;}
+
+    /* ---------- 표 ---------- */
+    .tableScroll{max-height:560px; overflow:auto; border:1px solid var(--line); border-radius:12px;}
+    table{width:100%; border-collapse:separate; border-spacing:0; font-size:13.5px;}
+    th,td{padding:11px 12px; text-align:right; border-bottom:1px solid var(--line2); white-space:nowrap;}
+    th:nth-child(-n+2),td:nth-child(-n+2){text-align:left;}
+    th{position:sticky; top:0; z-index:1; background:#fffaeb; color:var(--sub); font-size:12px; font-weight:600; border-bottom-color:var(--line);}
+    tbody tr:last-child td{border-bottom:0;}
+    tbody tr:hover td{background:#fffdf5;}
+    td.c-label{font-weight:600;}
+    td.repay{font-weight:700;}
+    tr.positive td.repay{color:var(--ok);}
+    tr.negative td.repay{color:var(--err);}
+    tr.future td.c-dep,tr.future td.c-ins,tr.future td.c-int{color:var(--sub);}
+    td.editCol{text-align:center;}
+    .editBtn{padding:5px 11px; font-size:12.5px;}
+    .badge{display:inline-block; font-size:11.5px; font-weight:600; padding:3px 9px; border-radius:999px; background:var(--brand-bg); color:var(--brand-ink);}
     .moreBtn,.fab,.cntInline{display:none;}
-    button{-webkit-tap-highlight-color:transparent; touch-action:manipulation; font-family:inherit;}
+
+    /* ---------- 입력창 ---------- */
+    .overlay{
+      position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center; padding:20px;
+      background:rgba(25,31,40,.45); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px);
+    }
+    .modal{width:100%; max-width:400px; max-height:94vh; overflow:auto; background:#fff; border-radius:20px; padding:24px; box-shadow:0 20px 50px rgba(16,24,40,.2);}
+    .modal h3{margin:0 0 18px; font-size:18px; font-weight:700; letter-spacing:-.02em;}
+    .signRow{display:flex; gap:8px;}
+    .signRow input{flex:1; min-width:0;}
+    .signBtn{flex:0 0 50px; padding:0; font-size:18px; font-weight:700; border-radius:12px; border-width:1.5px; background:#eaf7f1; border-color:#cdebdd; color:var(--ok);}
+    .signBtn:hover{background:#e0f3ea; border-color:#bfe4d2;}
+    .signBtn.neg{background:var(--err-bg); border-color:#f8d6d7; color:var(--err);}
+    .modalActions{display:flex; gap:8px; margin-top:18px;}
+    .modalActions .btnGhost{flex:1;} .modalActions .btn{flex:2;}
+    .deleteBtn{display:block; margin:10px auto 0; border:0; background:none; color:var(--err); padding:10px 14px;}
 
     /* ---------- 모바일 ---------- */
     @media (max-width:640px){
-      .wrap{
-        padding:calc(14px + env(safe-area-inset-top)) 14px calc(96px + env(safe-area-inset-bottom));
-      }
-      header.top{margin-bottom:14px; align-items:center;}
-      header.top .tagText{display:none;}
-      header.top .logoutBtn{padding:10px 0 10px 12px; font-size:13px;}
-
-      .cards{grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px;}
-      .card{padding:14px;}
-      .card .value{font-size:16px;}
-      .card.remaining{grid-column:1 / -1; order:-1;}
-      .card.remaining .value{font-size:28px;}
+      .topIn{padding:10px 16px;}
+      .logo{width:32px; height:32px;}
+      .topIn small{display:none;}
+      .wrap{padding:14px 14px calc(96px + env(safe-area-inset-bottom));}
+      .cards{grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px;}
+      .card{padding:15px 16px;}
+      .card .value{font-size:17px;}
+      .card.remaining{grid-column:1 / -1; padding:20px 18px;}
+      .card.remaining .value{font-size:30px;}
       .card.count{display:none;}
-      .cntInline{display:inline; color:var(--sub); font-weight:500; margin-left:4px;}
-      .progressWrap,.panel{padding:16px 14px; margin-bottom:12px;}
-      .progressWrap .pctRow .big{font-size:22px;}
+      .cntInline{display:inline; color:var(--sub); font-weight:500; margin-left:5px;}
+      .progressWrap,.panel{padding:18px 16px; margin-bottom:10px;}
       .chartBox{height:180px;}
 
       /* 표를 가로 스크롤 없이 카드 목록으로 보여준다 */
+      .panel h2{margin-bottom:6px;}
       .panel h2 .addBtn{display:none;}
-      .tableScroll{max-height:none; overflow:visible;}
+      .tableScroll{max-height:none; overflow:visible; border:0; border-radius:0;}
       table,tbody{display:block;}
       thead{display:none;}
       tbody tr{
-        display:grid; grid-template-columns:repeat(6,1fr); row-gap:3px;
-        padding:13px 0; border-bottom:1px solid var(--line); cursor:pointer;
+        display:grid; grid-template-columns:repeat(6,1fr); row-gap:4px; align-items:center;
+        padding:14px 0; border-bottom:1px solid var(--line2); cursor:pointer;
       }
-      tbody tr:active{background:var(--teal-soft);}
+      tbody tr:active{background:var(--brand-bg);}
+      tbody tr:hover td{background:none;}
       tbody td{padding:0; border:none;}
       tbody:not(.all) tr:nth-child(n+13){display:none;}
-      td.c-label{grid-area:1 / 1 / 2 / 4; font-size:15px; font-weight:600; overflow:hidden; text-overflow:ellipsis;}
-      td.repay{grid-area:1 / 4 / 2 / 7; font-size:15px; font-weight:600;}
-      td.c-date{grid-area:2 / 1 / 3 / 4; font-size:12px; color:var(--sub);}
-      td.c-remain{grid-area:2 / 4 / 3 / 7; font-size:12px; color:var(--sub);}
-      td.c-dep,td.c-ins,td.c-int{font-family:inherit; font-size:11px; color:var(--sub); text-align:left; margin-top:3px;}
-      td.c-dep{grid-area:3 / 1 / 4 / 3;} td.c-ins{grid-area:3 / 3 / 4 / 5; text-align:center;} td.c-int{grid-area:3 / 5 / 4 / 7; text-align:right;}
+      td.c-label{grid-area:1 / 1 / 2 / 4; font-size:15.5px; overflow:hidden; text-overflow:ellipsis;}
+      td.repay{grid-area:1 / 4 / 2 / 7; font-size:15.5px;}
+      td.c-date{grid-area:2 / 1 / 3 / 4; font-size:12.5px; color:var(--sub);}
+      td.c-remain{grid-area:2 / 4 / 3 / 7; font-size:12.5px; color:var(--sub);}
+      td.c-dep,td.c-ins,td.c-int{font-size:11.5px; color:var(--sub); margin-top:3px;}
+      td.c-dep{grid-area:3 / 1 / 4 / 3; text-align:left;}
+      td.c-ins{grid-area:3 / 3 / 4 / 5; text-align:center;}
+      td.c-int{grid-area:3 / 5 / 4 / 7;}
       td.c-remain::before{content:'남은 ';} td.c-dep::before{content:'입금 ';}
       td.c-ins::before{content:'보험 ';} td.c-int::before{content:'이자 ';}
       td.c-dep .won,td.c-ins .won,td.c-int .won{display:none;}
       td.editCol{display:none;}
-      tr.future td{opacity:1;}
-      .moreBtn{
-        display:block; width:100%; margin-top:12px; padding:13px; border:none; border-radius:9px;
-        background:var(--teal-soft); color:var(--teal); font-size:14px; font-weight:600;
-      }
+      .moreBtn{display:block; width:100%; margin-top:14px; padding:13px; border-color:var(--brand-bg); border-radius:12px; background:var(--brand-bg); color:var(--brand-ink); font-size:14px;}
       .fab{
         display:block; position:fixed; z-index:40; left:14px; right:14px;
-        bottom:calc(14px + env(safe-area-inset-bottom)); padding:15px; border:none; border-radius:12px;
-        background:var(--teal); color:#fff; font-size:16px; font-weight:600;
-        box-shadow:0 6px 18px rgba(31,41,55,.22);
+        bottom:calc(14px + env(safe-area-inset-bottom)); padding:16px; border-radius:16px; font-size:16.5px;
+        box-shadow:0 8px 22px rgba(150,110,0,.24);
       }
 
       /* 입력창은 아래에서 올라오는 시트. 글자 16px 미만이면 아이폰이 화면을 확대해버린다 */
       .overlay{align-items:flex-end; padding:0;}
       .modal{
-        max-width:none; max-height:92vh; max-height:92dvh; overflow:auto;
-        border-radius:18px 18px 0 0; padding:20px 18px calc(18px + env(safe-area-inset-bottom));
+        max-width:none; max-height:92vh; max-height:92dvh; border-radius:22px 22px 0 0;
+        padding:22px 18px calc(18px + env(safe-area-inset-bottom));
       }
       .field input{font-size:16px; min-height:48px;}
       input[type=date]{-webkit-appearance:none; appearance:none; text-align:left;}
       .signBtn{flex-basis:54px; font-size:20px;}
-      .btn,.btnGhost{font-size:16px; padding:14px;}
+      .btn,.btnGhost{font-size:16px; padding:15px; border-radius:14px;}
       body.modalOpen{overflow:hidden;}
     }
   </style>
@@ -312,6 +214,7 @@
   <!-- 로그인 화면 -->
   <div id="loginScreen">
     <div class="loginCard">
+      <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l3.6 12L12 7l4.4 11L20 6M3 11.5h18"/></svg></div>
       <h1>아빠 대여금 관리</h1>
       <p>계속하려면 로그인하세요</p>
       <div class="field">
@@ -324,17 +227,20 @@
       </div>
       <button class="btn" id="loginBtn" onclick="doLogin()">로그인</button>
       <div class="errorMsg" id="loginError"></div>
-      <div style="text-align:center; font-size:10px; color:#9CA3AF; margin-top:16px;">build v2026.12.25-supabase-01</div>
+      <div class="build">build v2026.12.26-01</div>
     </div>
   </div>
 
   <!-- 메인 앱 -->
   <div id="app">
+    <header class="top">
+      <div class="topIn">
+        <span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l3.6 12L12 7l4.4 11L20 6M3 11.5h18"/></svg></span>
+        <div><b>아빠 대여금 관리</b><small>개인 대여금 원장</small></div>
+        <button class="logoutBtn" onclick="logout()">로그아웃</button>
+      </div>
+    </header>
     <div class="wrap">
-      <header class="top">
-        <h1>아빠 대여금 관리</h1>
-        <span class="tag"><span class="tagText">개인 대여금 원장</span> <button class="logoutBtn" onclick="logout()">로그아웃</button></span>
-      </header>
 
       <div class="cards">
         <div class="card">
@@ -396,29 +302,29 @@
       <h3 id="modalTitle">항목 입력</h3>
       <input type="hidden" id="mId">
       <div class="field">
-        <label>구분 (예: 26.7월분, 추가대여금)</label>
+        <label>구분<small>예: 26.7월분, 추가대여금</small></label>
         <input id="mLabel" type="text">
       </div>
       <div class="field">
-        <label>입금일자 (미입금이면 비워두세요)</label>
+        <label>입금일자<small>미입금이면 비워두세요</small></label>
         <input id="mDate" type="date">
       </div>
       <div class="field">
-        <label>총입금액 (추가로 빌린 돈이면 왼쪽 버튼을 － 로)</label>
+        <label>총입금액<small>추가로 빌린 돈이면 － 로</small></label>
         <div class="signRow">
           <button type="button" class="signBtn" id="mDepositSign" onclick="toggleSign('mDeposit')">＋</button>
           <input id="mDeposit" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
         </div>
       </div>
       <div class="field">
-        <label>개인보험료 (차감이면 왼쪽 버튼을 － 로)</label>
+        <label>개인보험료<small>차감이면 － 로</small></label>
         <div class="signRow">
           <button type="button" class="signBtn neg" id="mInsuranceSign" onclick="toggleSign('mInsurance')">－</button>
           <input id="mInsurance" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
         </div>
       </div>
       <div class="field">
-        <label>대출이자 (차감이면 왼쪽 버튼을 － 로)</label>
+        <label>대출이자<small>차감이면 － 로</small></label>
         <div class="signRow">
           <button type="button" class="signBtn neg" id="mInterestSign" onclick="toggleSign('mInterest')">－</button>
           <input id="mInterest" type="text" inputmode="numeric" autocomplete="off" placeholder="0">
@@ -572,7 +478,12 @@
         return td;
       };
       cell('c-label', e.label);
-      cell('mono c-date', e.date || '미입금');
+      const dateTd = cell('mono c-date', e.date);
+      if(!e.date){
+        const b = document.createElement('span');
+        b.className = 'badge'; b.textContent = '미입금';
+        dateTd.appendChild(b);
+      }
       cell('mono c-dep', num(e.deposit), true);
       cell('mono c-ins', num(e.insurance), true);
       cell('mono c-int', num(e.interest), true);
@@ -606,6 +517,8 @@
     if(typeof Chart === 'undefined') return;
     const real = chrono.filter(e => e.date);
     if(chartRef) chartRef.destroy();
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+    Chart.defaults.color = '#6b7684';
     chartRef = new Chart($('trendChart').getContext('2d'), {
       type:'line',
       data:{
@@ -613,8 +526,9 @@
         datasets:[{
           label:'남은 금액',
           data: real.map(e => principal - e.cumulative),
-          borderColor:'#2F6F5E',
-          backgroundColor:'rgba(47,111,94,0.08)',
+          borderColor:'#e0a800',
+          backgroundColor:'rgba(255,220,92,0.28)',
+          pointBackgroundColor:'#e0a800',
           fill:true,
           tension:0.25,
           pointRadius:2
@@ -626,7 +540,7 @@
         plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ label: c => '남은 금액 ' + fmt(c.parsed.y) } } },
         scales:{
           x:{ grid:{ display:false }, ticks:{ maxTicksLimit: innerWidth <= 640 ? 4 : 8, maxRotation:0, font:{size:10} } },
-          y:{ ticks:{ maxTicksLimit:6, callback: v => num(v/10000) + '만', font:{size:10} } }
+          y:{ grid:{ color:'#f3eee0' }, border:{ display:false }, ticks:{ maxTicksLimit:6, callback: v => num(v/10000) + '만', font:{size:10} } }
         }
       }
     });
